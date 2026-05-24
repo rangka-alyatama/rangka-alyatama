@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rencana Kegiatan dan Anggaran Kelompok Kerja</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+/* ========================================================
+   FONDASI ASLI & WARNA
+   ======================================================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+    --bg:#070b06;
+    --glass:rgba(255,255,255,0.03);
+    --glass-hover:rgba(255,255,255,0.06);
+    --green:#7BFF8A;
+    --green-glow:rgba(123,255,138,0.2);
+    --text:#ffffff;
+    --muted:rgba(255,255,255,0.55);
+    --border:rgba(255,255,255,0.08);
+    --border-light:rgba(255,255,255,0.15);
+}
+
+body {
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background: #070b06;
+    color:var(--text);
+    overflow:hidden; height: 100vh; display: flex; flex-direction: column;
+}
+
+/* Background Ambient Glow */
+.bg-blur {position:fixed;inset:0;z-index:-1;overflow:hidden; background: radial-gradient(circle at 50% 0%, rgba(123,255,138,0.05) 0%, transparent 50%);}
+.blur1 {position:absolute;width:600px;height:600px;background:rgba(123,255,138,0.06);top:-200px;left:-150px;filter:blur(150px); animation: floatOrb 15s infinite alternate ease-in-out;}
+.blur2 {position:absolute;width:500px;height:500px;background:rgba(123,255,138,0.04);bottom:-150px;right:-100px;filter:blur(130px); animation: floatOrb 20s infinite alternate-reverse ease-in-out;}
+@keyframes floatOrb { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-40px) scale(1.05); } }
+
+/* ========================================================
+   LAYAR KUNCI (PIN SCREEN)
+   ======================================================== */
+#pin-screen { position: fixed; inset: 0; background: rgba(5, 8, 5, 0.98); backdrop-filter: blur(20px); z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s; }
+.pin-box { background: var(--glass); padding: 45px 50px; border-radius: 28px; border: 1px solid var(--border); border-top: 1px solid var(--border-light); text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.8); z-index: 2; transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.pin-box.unlocked { transform: translateY(-40px) scale(1.05); opacity: 0; filter: blur(10px); }
+.pin-icon { font-size: 42px; color: var(--green); margin-bottom: 16px; text-shadow: 0 0 20px var(--green-glow); animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.pin-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--text); letter-spacing: -0.5px;}
+.pin-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+.pin-input { background: rgba(0,0,0,0.6); border: 1px solid var(--border); color: var(--green); font-size: 32px; font-weight: 800; text-align: center; padding: 14px; border-radius: 14px; width: 240px; letter-spacing: 14px; outline: none; transition: 0.3s; font-family: monospace; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); }
+.pin-input:focus { border-color: rgba(123,255,138,0.5); box-shadow: 0 0 20px var(--green-glow), inset 0 2px 10px rgba(0,0,0,0.5); }
+.error-shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: #ff4d4d !important; color: #ff4d4d !important; text-shadow: 0 0 10px rgba(255,77,77,0.5); }
+@keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } 40%, 60% { transform: translate3d(8px, 0, 0); } }
+
+/* ========================================================
+   ANIMASI DAUN 
+   ======================================================== */
+.falling-leaf { position: absolute; color: var(--green); font-size: 16px; pointer-events: none; z-index: 50; opacity: 0; text-shadow: 0 0 10px var(--green-glow); will-change: transform, opacity; animation: fallDown 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+@keyframes fallDown { 0% { transform: translate3d(0, -20px, 0) rotate(0deg) scale(0.4); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: translate3d(0, 120px, 0) rotate(270deg) scale(1); opacity: 0; } }
+
+/* ========================================================
+   TATA LETAK UTAMA (KIRI & KANAN)
+   ======================================================== */
+#main-wrapper { flex: 1 1 auto; display: flex; flex-direction: column; padding-top: 30px; min-height: 0; opacity: 0; pointer-events: none; filter: blur(10px); transform: scale(0.98); transition: opacity 0.6s ease; }
+body.app-active #main-wrapper { opacity: 1; pointer-events: auto; filter: blur(0); transform: scale(1); transition: opacity 0.8s ease, filter 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.container { width: 96%; max-width: 1440px; margin: 0 auto; flex: 1 1 auto; display: grid; grid-template-columns: 56% 42%; justify-content: space-between; align-items: stretch; gap: 24px; padding-bottom: 25px; min-height: 0; }
+
+.left-col { opacity: 0; transform: translateY(20px); display: flex; flex-direction: column; gap: 16px; min-height: 0;}
+.right-col { opacity: 0; transform: translateY(20px); display: flex; flex-direction: column; min-height: 0;}
+
+/* Kiri: Judul Utama */
+.hero { display: flex; flex-direction: column; justify-content: center; flex-shrink: 0; margin-bottom: 4px;}
+
+/* Penyesuaian Identitas Instansi */
+.hero-brand { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 2px; 
+    margin-bottom: 10px; 
+    width: fit-content;
+    cursor: default;
+}
+.brand-kemensos {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+.brand-sentra {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+.hero-brand:hover .brand-kemensos,
+.hero-brand:hover .brand-sentra {
+    color: var(--green);
+    text-shadow: 0 0 15px var(--green-glow);
+}
+
+/* Judul Utama dengan Efek Hover */
+.hero h1 { 
+    font-size: 30px; 
+    line-height: 1.15; 
+    letter-spacing: -1px; 
+    font-weight: 800; 
+    margin-bottom: 0; 
+    transition: all 0.3s ease;
+    cursor: default;
+}
+.hero h1:hover {
+    color: var(--green);
+    text-shadow: 0 0 15px var(--green-glow);
+}
+
+/* Panel Dashboard Beraksen 3D Kaca */
+.panel{padding:20px;border-radius:24px;background:var(--glass);border:1px solid var(--border); border-top: 1px solid var(--border-light); box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05); backdrop-filter:blur(24px); flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px; flex-shrink: 0;}
+.head-left{display:flex;align-items:center;gap:14px;}
+.head-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6cff8d,#3f9454);display:flex;align-items:center;justify-content:center;color:#0c1409; box-shadow: 0 4px 15px var(--green-glow);}
+.head-icon .material-icons-round{font-size:22px;}
+.head-title h2{font-size:18px;font-weight:800; letter-spacing: -0.5px;}
+.live{padding:6px 12px;border-radius:10px;background:rgba(0,0,0,0.3);border:1px solid var(--border);font-size:11px;font-weight:700; flex-shrink: 0; display: flex; align-items: center; gap: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;margin-bottom:16px; flex-shrink: 0;}
+.kpi{padding:14px;border-radius:16px;background:rgba(0,0,0,0.2);border:1px solid var(--border); border-top: 1px solid rgba(255,255,255,0.1); display:flex;flex-direction:column;justify-content:center; position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);}
+.kpi:hover{border-color:rgba(123,255,138,0.4); background:var(--glass-hover); box-shadow: 0 10px 24px rgba(0,0,0,0.5), 0 0 20px var(--green-glow);}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.kpi-mini{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;}
+.kpi-icon{width:28px;height:28px;border-radius:8px;background:rgba(123,255,138,0.1);display:flex;align-items:center;justify-content:center;color:var(--green); font-size:16px; transition: 0.3s;}
+.kpi:hover .kpi-icon { background: var(--green); color: #000; box-shadow: 0 0 12px var(--green); }
+.kpi-number{font-size:24px;font-weight:800;line-height:1;margin-bottom:4px; letter-spacing: -1px;}
+.kpi-desc{font-size:11px;color:var(--muted);}
+
+/* TABEL - Efek Frosted Header */
+.table-shell{flex: 1 1 auto; overflow-y: auto; overflow-x: auto; border-radius:14px; border:1px solid var(--border); background:rgba(0,0,0,0.2); min-height: 0; padding-right: 4px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);}
+.table-shell::-webkit-scrollbar { width: 5px; height: 5px; }
+.table-shell::-webkit-scrollbar-track { background: transparent; }
+.table-shell::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+.table-shell::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+table{width:100%;border-collapse:collapse;}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap; transition: 0.3s;}
+tr:hover td { background: rgba(255,255,255,0.03); }
+th{font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:800;letter-spacing: 0.5px; background:rgba(10, 15, 8, 0.85); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border-light);}
+td{font-size:12px; font-weight: 500;}
+.progress{width:100%;min-width:80px;height:6px;border-radius:10px;background:rgba(255,255,255,0.08);overflow:hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);}
+.progress-fill{height:100%;background:linear-gradient(90deg, #3f9454, #7BFF8A); transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1); border-radius: 10px;}
+
+/* Kanan: Navigasi */
+.section-title{margin-bottom:14px;display:flex;align-items:center;gap:10px; flex-shrink: 0;}
+.section-title .material-icons-round{color:var(--green);font-size:22px; text-shadow: 0 0 10px var(--green-glow);}
+.section-title h2{font-size:18px;font-weight:800; letter-spacing: -0.5px;}
+
+/* KOTAK RO - SCROLL MANDIRI */
+.grid-auto {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+    flex: 1 1 auto; 
+    overflow-y: auto; 
+    padding-right: 6px; 
+    min-height: 0; 
+}
+.grid-auto::-webkit-scrollbar { width: 4px; }
+.grid-auto::-webkit-scrollbar-track { background: transparent; }
+.grid-auto::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+.grid-auto::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+.card{padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--border); border-top: 1px solid var(--border-light); box-shadow: 0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05); transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1); text-decoration:none;color:inherit;display:flex;flex-direction:column; position: relative; overflow: hidden; flex-shrink: 0;}
+.card:hover{border-color:rgba(123,255,138,0.4);background:var(--glass-hover); box-shadow: 0 12px 30px rgba(0,0,0,0.6), 0 0 20px var(--green-glow);}
+.card-icon{width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid var(--border); color: var(--green); transition: 0.3s; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);}
+.card-icon .material-icons-round { font-size: 18px; }
+.card:hover .card-icon { background: var(--green); color: #000; box-shadow: 0 0 15px var(--green); border-color: var(--green); }
+.card-title{font-size:13px;font-weight:800;margin-bottom:4px;}
+.card-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+
+.doc-card { display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 16px; flex-shrink: 0; margin-bottom: 0;}
+.doc-card .card-icon { margin-bottom: 0; width: 44px; height: 44px; flex-shrink: 0; background: rgba(123,255,138,0.05); border-color: rgba(123,255,138,0.2);}
+.doc-card .card-icon .material-icons-round { font-size: 22px; }
+
+/* MINI FOOTER */
+.mini-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 6px 4px 0 0;
+    flex-shrink: 0;
+}
+.version-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+}
+.version-text b { color: var(--green); }
+.status-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(123, 255, 138, 0.4); } 70% { box-shadow: 0 0 0 6px rgba(123, 255, 138, 0); } 100% { box-shadow: 0 0 0 0 rgba(123, 255, 138, 0); } }
+
+/* ANIMASI MASUK */
+body.app-active .left-col { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: 0.1s; }
+body.app-active .right-col { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: 0.25s; }
+
+@keyframes slideUp { to { transform: translateY(0); opacity: 1; } }
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+    body { overflow-y: auto; height: auto; display: block; }
+    #main-wrapper { display: flex; height: auto; }
+    .container { grid-template-columns: 1fr; display: flex; flex-direction: column; height: auto; }
+    .left-col, .right-col { min-height: auto; overflow: visible; }
+    .table-shell { overflow-y: visible; flex: none; }
+    .grid-auto { overflow-y: visible; flex: none; }
+}
+@media(max-width:768px){ 
+    .hero h1{font-size:24px;} 
+    .kpi-grid, .grid-auto { grid-template-columns: repeat(2, 1fr); }
+}
+@media(max-width:480px){
+    .kpi-grid, .grid-auto { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="pin-screen">
+    <div class="pin-box" id="pin-box">
+        <div class="material-icons-round pin-icon">lock</div>
+        <div class="pin-title">Sistem Internal Sentra Alyatama Jambi</div>
+        <div class="pin-subtitle">Masukkan Kode Akses.</div>
+        <input type="password" id="pin-input" class="pin-input" maxlength="6" autocomplete="off" placeholder="••••••">
+    </div>
+</div>
+
+<div class="bg-blur"><div class="blur1"></div><div class="blur2"></div></div>
+
+<div id="main-wrapper">
+    <div class="container">
+        
+        <div class="left-col">
+            <div class="hero">
+                <div class="hero-brand">
+                    <span class="brand-kemensos">Kementerian Sosial RI</span>
+                    <span class="brand-sentra">Sentra Alyatama Jambi</span>
+                </div>
+                <h1>Rencana Kegiatan dan Anggaran Kelompok Kerja</h1>
+            </div>
+            
+            <div class="panel">
+                <div class="section-head">
+                    <div class="head-left">
+                        <div class="head-icon"><span class="material-icons-round">analytics</span></div>
+                        <div class="head-title">
+                            <h2>Dashboard Utama</h2>
+                        </div>
+                    </div>
+                    <div class="live" id="status-koneksi">
+                        <span class="material-icons-round" style="font-size:14px; color:var(--muted);">sync</span> Memuat Data...
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi leaf-trigger">
+                        <div class="kpi-top">
+                            <div class="kpi-mini">TOTAL PAGU</div>
+                            <div class="kpi-icon"><span class="material-icons-round">account_balance_wallet</span></div>
+                        </div>
+                        <div class="kpi-number" id="kpi-pagu">...</div>
+                        <div class="kpi-desc">Alokasi seluruh kelompok kerja.</div>
+                    </div>
+                    <div class="kpi leaf-trigger">
+                        <div class="kpi-top">
+                            <div class="kpi-mini">TOTAL USULAN</div>
+                            <div class="kpi-icon"><span class="material-icons-round">receipt_long</span></div>
+                        </div>
+                        <div class="kpi-number" id="kpi-usulan">...</div>
+                        <div class="kpi-desc">Total RKA yang telah masuk.</div>
+                    </div>
+                    <div class="kpi leaf-trigger">
+                        <div class="kpi-top">
+                            <div class="kpi-mini">SISA PAGU</div>
+                            <div class="kpi-icon"><span class="material-icons-round">savings</span></div>
+                        </div>
+                        <div class="kpi-number" id="kpi-sisa">...</div>
+                        <div class="kpi-desc">Anggaran yang masih tersedia.</div>
+                    </div>
+                </div>
+
+                <div class="table-shell">
+                    <table>
+                        <thead>
+                            <tr><th>No</th><th>Kode RO</th><th>Pagu</th><th>Usulan</th><th>Sisa</th><th>Progress</th></tr>
+                        </thead>
+                        <tbody id="tabel-live-data">
+                            <tr><td colspan="6" style="text-align:center; padding:40px; color:var(--green); font-weight:600;">Mengambil sinkronisasi data dari server...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            
+            <div class="section-title">
+                <span class="material-icons-round">explore</span>
+                <h2>Navigasi Kelompok Kerja</h2>
+            </div>
+            
+            <div class="grid-auto">
+                <a class='card leaf-trigger' href='rentan.html'>
+                    <div class="card-icon"><span class="material-icons-round">groups</span></div>
+                    <div class="card-title">RO_6277.QAA.101</div>
+                    <div class="card-desc">Kelompok Rentan.</div>
+                </a>
+                <a class='card leaf-trigger' href='disabilitas.html'>
+                    <div class="card-icon"><span class="material-icons-round">accessible_forward</span></div>
+                    <div class="card-title">RO_6278.QAA.101</div>
+                    <div class="card-desc">Penyandang Disabilitas.</div>
+                </a>
+                <a class='card leaf-trigger' href='alatbantu.html'>
+                    <div class="card-icon"><span class="material-icons-round">settings_accessibility</span></div>
+                    <div class="card-title">RO_6278.QEG.102</div>
+                    <div class="card-desc">Alat Bantu Disabilitas.</div>
+                </a>
+                <a class='card leaf-trigger' href='ampk.html'>
+                    <div class="card-icon"><span class="material-icons-round">child_care</span></div>
+                    <div class="card-title">RO_6279.QAA.101</div>
+                    <div class="card-desc">Perlindungan Anak.</div>
+                </a>
+                <a class='card leaf-trigger' href='abh.html'>
+                    <div class="card-icon"><span class="material-icons-round">gavel</span></div>
+                    <div class="card-title">RO_6279.QAA.103</div>
+                    <div class="card-desc">Anak Berhadapan Hukum.</div>
+                </a>
+                <a class='card leaf-trigger' href='lansia.html'>
+                    <div class="card-icon"><span class="material-icons-round">elderly</span></div>
+                    <div class="card-title">RO_6280.QAA.101</div>
+                    <div class="card-desc">Lanjut Usia.</div>
+                </a>
+                <a class='card leaf-trigger' href='napza.html'>
+                    <div class="card-icon"><span class="material-icons-round">medical_services</span></div>
+                    <div class="card-title">RO_7992.QAA.101</div>
+                    <div class="card-desc">Korban NAPZA.</div>
+                </a>
+                <a class='card leaf-trigger' href='odhiv.html'>
+                    <div class="card-icon"><span class="material-icons-round">volunteer_activism</span></div>
+                    <div class="card-title">RO_7992.QAA.102</div>
+                    <div class="card-desc">Dukungan ODHIV.</div>
+                </a>
+            </div>
+
+            <a href="https://drive.google.com/drive/folders/1n6ypCJJG3UquvtZLSb_2EtfKxV36E4wb?usp=drive_link" target="_blank" class="card doc-card leaf-trigger">
+                <div class="card-icon"><span class="material-icons-round">folder_shared</span></div>
+                <div>
+                    <div class="card-title">Pusat Data Dokumen</div>
+                    <div class="card-desc">Akses SOP Pengisian, Panduan Pengguna, Template TOR, dan Upload TOR RO.</div>
+                </div>
+            </a>
+
+            <div class="mini-footer">
+                <div class="version-text">
+                    <span class="status-dot"></span> Versi 2.3 Stable Dashboard Build
+                </div>
+            </div>
+
+        </div>
+        
+    </div>
+</div>
+
+<script>
+    const SHEET_ID = '1TKEyMR_rx9IyPO-KtJVmfw4TQgdAPSb7IXaRcIO4MyY'; 
+    const NAMA_TAB = 'Dashboard_Utama'; 
+    const URL_API = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${NAMA_TAB}`;
+
+    function formatRupiahLengkap(angka) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka); }
+    function formatAngkaSingkat(angka) { if (angka >= 1000000000) return (angka / 1000000000).toFixed(2).replace('.', ',') + " M"; if (angka >= 1000000) return (angka / 1000000).toFixed(2).replace('.', ',') + " Jt"; return new Intl.NumberFormat('id-ID').format(angka); }
+
+    function animateValue(id, start, end, duration) {
+        let obj = document.getElementById(id);
+        if (!obj) return;
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerText = formatAngkaSingkat(Math.floor(progress * (end - start) + start));
+            if (progress < 1) { window.requestAnimationFrame(step); }
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function pasangEfekDaun() {
+        document.querySelectorAll('.leaf-trigger').forEach(box => {
+            let leafInterval;
+            box.addEventListener('mouseenter', () => {
+                const spawnLeaf = () => {
+                    const leaf = document.createElement('span');
+                    leaf.className = 'material-icons-round falling-leaf';
+                    leaf.innerText = 'eco';
+                    leaf.style.left = Math.random() * 80 + 10 + '%';
+                    leaf.style.top = '-10px'; 
+                    leaf.style.transform = `scale(${Math.random() * 0.5 + 0.7})`;
+                    box.appendChild(leaf);
+                    setTimeout(() => leaf.remove(), 3000);
+                };
+                spawnLeaf();
+                leafInterval = setInterval(spawnLeaf, 150);
+            });
+            box.addEventListener('mouseleave', () => {
+                clearInterval(leafInterval);
+            });
+        });
+    }
+
+    function tarikDataGoogle() {
+        fetch(URL_API).then(r => r.text()).then(t => {
+            const data = JSON.parse(t.substring(47).slice(0, -2));
+            const rows = data.table.rows;
+            let html = ''; let num = 1; let tP = 0; let tU = 0; let tS = 0;
+            
+            const statusKoneksi = document.getElementById('status-koneksi');
+            if(statusKoneksi) statusKoneksi.innerHTML = '<span class="material-icons-round" style="color:var(--green); font-size:14px; margin-right:4px; vertical-align:middle;">check_circle</span> Terhubung';
+            
+            rows.forEach(r => {
+                let code = r.c[1]?.v || "";
+                if (code.includes(".") && !code.includes("MENU")) {
+                    let p = r.c[2]?.v || 0; let u = r.c[3]?.v || 0; let s = r.c[4]?.v || 0; let pr = (r.c[5]?.v || 0) * 100;
+                    tP += p; tU += u; tS += s;
+                    html += `<tr><td>${num}</td><td style="font-weight:700;">${code}</td><td>${formatRupiahLengkap(p)}</td><td>${formatRupiahLengkap(u)}</td><td>${formatRupiahLengkap(s)}</td><td><div class="progress"><div class="progress-fill" style="width:0%" data-width="${pr}%"></div></div></td></tr>`;
+                    num++;
+                }
+            });
+            
+            const tabelData = document.getElementById('tabel-live-data');
+            if(tabelData) tabelData.innerHTML = html;
+
+            setTimeout(() => {
+                animateValue('kpi-pagu', 0, tP, 1500);
+                animateValue('kpi-usulan', 0, tU, 1500);
+                animateValue('kpi-sisa', 0, tS, 1500);
+                
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const targetWidth = bar.getAttribute('data-width');
+                    if (targetWidth) bar.style.width = targetWidth;
+                });
+            }, 500);
+
+            pasangEfekDaun();
+
+        }).catch(e => { 
+            const statusKoneksi = document.getElementById('status-koneksi');
+            if(statusKoneksi) statusKoneksi.innerHTML = '<span class="material-icons-round" style="color:#ff4d4d; font-size:14px; margin-right:4px; vertical-align:middle;">error</span> Gagal';
+            pasangEfekDaun();
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const pinInput = document.getElementById('pin-input');
+        const pinScreen = document.getElementById('pin-screen');
+        const pinBox = document.getElementById('pin-box');
+
+        function verifikasiDanMasuk() {
+            pinBox.classList.add('unlocked');
+            setTimeout(() => {
+                pinScreen.style.opacity = "0";
+                pinScreen.style.visibility = "hidden";
+                document.body.classList.add("app-active");
+                tarikDataGoogle();
+            }, 600);
+        }
+
+        if (sessionStorage.getItem("aksesRangka") === "true") {
+            if(pinScreen) pinScreen.style.display = "none";
+            document.body.classList.add("app-active");
+            setTimeout(tarikDataGoogle, 200);
+        } else {
+            if(pinInput) {
+                pinInput.focus();
+                pinInput.addEventListener('input', function() {
+                    if (this.value.length === 6) {
+                        if (this.value === "690573") {
+                            this.disabled = true;
+                            sessionStorage.setItem("aksesRangka", "true");
+                            verifikasiDanMasuk();
+                        } else {
+                            this.classList.add('error-shake');
+                            setTimeout(() => {
+                                this.value = '';
+                                this.classList.remove('error-shake');
+                            }, 500);
+                        }
+                    }
+                });
+            }
+        }
+    });
+</script>
+</body>
+</html>
